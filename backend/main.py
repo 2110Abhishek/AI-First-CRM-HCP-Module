@@ -64,18 +64,32 @@ class ChatRequest(BaseModel):
 @app.post("/chat")
 async def chat_with_agent(request: ChatRequest):
     try:
-        # We simplify history handling for this demo
         initial_state = {"messages": request.messages}
         result = await agent_app.ainvoke(initial_state)
         response_text = result["messages"][-1].content
-        # Provide a robust regex fallback to clean lingering XML function tags that bypass system prompt instructions
         import re
         clean_response = re.sub(r'<function=.*?</function>', '', response_text, flags=re.DOTALL)
         clean_response = re.sub(r'<function=.*?$', '', clean_response, flags=re.DOTALL)
         
-        return {"response": clean_response.strip() or "Interaction successfully processed and logged."}
+        # Extract form_data from recent tool calls
+        form_data = None
+        for msg in reversed(result["messages"]):
+            if hasattr(msg, "tool_calls") and msg.tool_calls:
+                for tc in msg.tool_calls:
+                    if tc["name"] in ["log_interaction", "edit_interaction"]:
+                        form_data = tc["args"]
+                        form_data["_tool"] = tc["name"]
+                        break
+                if form_data:
+                    break
+
+        return {
+            "response": clean_response.strip() or "Interaction successfully processed and logged.",
+            "form_data": form_data
+        }
     except Exception as e:
-        print(f"Chat Error: {str(e)}")
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":

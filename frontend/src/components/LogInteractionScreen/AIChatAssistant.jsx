@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react'
 import { Globe, Send, Play, Bot, User, Sparkles, Navigation } from 'lucide-react'
 import axios from 'axios'
 
-const AIChatAssistant = () => {
+const AIChatAssistant = ({ onFormDataExtracted }) => {
   const [messages, setMessages] = useState([
     { 
       role: 'assistant', 
@@ -30,11 +30,15 @@ const AIChatAssistant = () => {
     setIsLoading(true)
 
     try {
-      const response = await axios.post('/api/chat', {
+      const response = await axios.post('http://localhost:8000/chat', {
         messages: [...messages, userMsg].map(m => ({ role: m.role, content: m.content }))
       })
       
       setMessages(prev => [...prev, { role: 'assistant', content: response.data.response }])
+      
+      if (response.data.form_data && onFormDataExtracted) {
+        onFormDataExtracted(response.data.form_data);
+      }
     } catch (error) {
       setMessages(prev => [...prev, { role: 'assistant', content: "I'm sorry, I encountered an error connecting to the AI service." }])
     } finally {

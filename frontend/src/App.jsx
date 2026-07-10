@@ -8,10 +8,38 @@ import { MessageSquare, Layout, LogOut, Settings, Users, Calendar } from 'lucide
 function App() {
   const dispatch = useDispatch()
   const [activeTab, setActiveTab] = useState('log')
+  const [draftFormData, setDraftFormData] = useState({
+    hcpId: '',
+    type: 'Meeting',
+    date: new Date().toISOString().split('T')[0],
+    time: new Date().toTimeString().slice(0,5),
+    attendees: '',
+    topics: '',
+    sentiment: 'Neutral',
+    outcomes: '',
+    followUp: '',
+    sharedMaterials: ''
+  })
 
   useEffect(() => {
     dispatch(fetchHCPs())
   }, [dispatch])
+
+  const handleFormDataExtracted = (data) => {
+    if (!data) return;
+    setDraftFormData(prev => ({
+      ...prev,
+      hcpId: data.hcp_id !== undefined ? data.hcp_id : prev.hcpId,
+      type: data.type || prev.type,
+      date: data.date_str || prev.date,
+      attendees: data.attendees !== undefined ? data.attendees : prev.attendees,
+      topics: data.topics !== undefined ? data.topics : prev.topics,
+      sentiment: data.sentiment || prev.sentiment,
+      outcomes: data.outcomes !== undefined ? data.outcomes : prev.outcomes,
+      followUp: data.follow_up !== undefined ? data.follow_up : prev.followUp,
+      sharedMaterials: data.shared_materials !== undefined ? data.shared_materials : prev.sharedMaterials,
+    }));
+  }
 
   return (
     <div className="app-container" style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f0f2f5' }}>
@@ -39,10 +67,10 @@ function App() {
 
         <div className="content-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 400px', gap: '32px', alignItems: 'start' }}>
           <div className="left-pane premium-card" style={{ padding: '32px', minHeight: '800px' }}>
-            <InteractionForm />
+            <InteractionForm formData={draftFormData} />
           </div>
           <div className="right-pane premium-card" style={{ padding: '0', display: 'flex', flexDirection: 'column', minHeight: '700px', position: 'sticky', top: '32px' }}>
-            <AIChatAssistant />
+            <AIChatAssistant onFormDataExtracted={handleFormDataExtracted} />
           </div>
         </div>
       </main>

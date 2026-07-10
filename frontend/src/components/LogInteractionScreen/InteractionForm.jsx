@@ -2,19 +2,11 @@ import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Calendar, Clock, Users, BookOpen, Smile, FileText, Plus, Search, Box, Sparkles, Mic } from 'lucide-react'
 
-const InteractionForm = () => {
+const InteractionForm = ({ formData }) => {
   const hcps = useSelector(state => state.hcps.items)
-  const [formData, setFormData] = useState({
-    hcpId: '',
-    type: 'Meeting',
-    date: '2025-04-19',
-    time: '19:36',
-    attendees: '',
-    topics: '',
-    sentiment: 'Neutral',
-    outcomes: '',
-    followUp: ''
-  })
+  const data = formData || {
+    hcpId: '', type: 'Meeting', date: '19-04-2025', time: '19:36', attendees: '', topics: '', sentiment: 'Neutral', outcomes: '', followUp: '', sharedMaterials: ''
+  };
 
   return (
     <div className="interaction-form" style={{ color: '#334155' }}>
@@ -29,9 +21,9 @@ const InteractionForm = () => {
             <input 
               className="input-field" 
               placeholder="Search or select HCP..."
-              style={{ paddingLeft: '12px' }}
-              value={formData.hcpId}
-              onChange={(e) => setFormData({...formData, hcpId: e.target.value})}
+              value={data.hcpId}
+              readOnly
+              style={{ paddingLeft: '12px', cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
             />
           </div>
         </div>
@@ -39,8 +31,9 @@ const InteractionForm = () => {
           <label style={{ display: 'block', fontSize: '13px', fontWeight: '600', marginBottom: '8px', color: '#64748b' }}>Interaction Type</label>
           <select 
             className="input-field"
-            value={formData.type}
-            onChange={(e) => setFormData({...formData, type: e.target.value})}
+            value={data.type}
+            disabled
+            style={{ cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
           >
             <option>Meeting</option>
             <option>Call</option>
@@ -57,8 +50,9 @@ const InteractionForm = () => {
             <input 
               type="text" 
               className="input-field" 
-              defaultValue="19-04-2025"
-              style={{ paddingRight: '35px' }}
+              value={data.date}
+              readOnly
+              style={{ paddingRight: '35px', cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
             />
             <Calendar size={16} style={{ position: 'absolute', right: '12px', color: '#94a3b8' }} />
           </div>
@@ -69,8 +63,9 @@ const InteractionForm = () => {
             <input 
               type="text" 
               className="input-field"
-              defaultValue="19:36"
-              style={{ paddingRight: '35px' }}
+              value={data.time}
+              readOnly
+              style={{ paddingRight: '35px', cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
             />
             <Clock size={16} style={{ position: 'absolute', right: '12px', color: '#94a3b8' }} />
           </div>
@@ -82,7 +77,10 @@ const InteractionForm = () => {
         <input 
           type="text" 
           className="input-field" 
-          placeholder="Enter names or search..."
+          placeholder="Waiting for AI..."
+          value={data.attendees}
+          readOnly
+          style={{ cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
         />
       </div>
 
@@ -92,8 +90,10 @@ const InteractionForm = () => {
           <textarea 
             className="input-field" 
             rows="3" 
-            placeholder="Enter key discussion points..."
-            style={{ resize: 'none', paddingRight: '35px' }}
+            placeholder="Waiting for AI..."
+            value={data.topics}
+            readOnly
+            style={{ resize: 'none', paddingRight: '35px', cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
           ></textarea>
           <Mic size={16} style={{ position: 'absolute', right: '12px', bottom: '12px', color: '#94a3b8' }} />
         </div>
@@ -137,7 +137,9 @@ const InteractionForm = () => {
                 <Search size={14} /> Search/Add
               </button>
             </div>
-            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '8px', fontStyle: 'italic' }}>No materials added.</div>
+            <div style={{ fontSize: '12px', color: '#94a3b8', marginTop: '8px', fontStyle: 'italic' }}>
+              {data.sharedMaterials ? data.sharedMaterials : "No materials added."}
+            </div>
           </div>
 
           {/* Samples Section */}
@@ -176,8 +178,8 @@ const InteractionForm = () => {
               <input 
                 type="radio" 
                 name="sentiment" 
-                checked={formData.sentiment === s.label}
-                onChange={() => setFormData({...formData, sentiment: s.label})}
+                checked={data.sentiment === s.label}
+                disabled
               />
               <span style={{ fontSize: '16px' }}>{s.emoji}</span>
               {s.label}
@@ -191,8 +193,10 @@ const InteractionForm = () => {
         <textarea 
           className="input-field" 
           rows="2" 
-          placeholder="Key outcomes or agreements..."
-          style={{ resize: 'none' }}
+          placeholder="Waiting for AI..."
+          value={data.outcomes}
+          readOnly
+          style={{ resize: 'none', cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
         ></textarea>
       </div>
 
@@ -201,8 +205,10 @@ const InteractionForm = () => {
         <textarea 
           className="input-field" 
           rows="2" 
-          placeholder="Enter next steps or tasks..."
-          style={{ resize: 'none' }}
+          placeholder="Waiting for AI..."
+          value={data.followUp}
+          readOnly
+          style={{ resize: 'none', cursor: 'not-allowed', backgroundColor: '#f8fafc' }}
         ></textarea>
       </div>
 

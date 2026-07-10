@@ -19,11 +19,12 @@ tool_node = ToolNode(tools)
 # Initialize LLM
 api_key = os.getenv("GROQ_API_KEY")
 if not api_key or "your_groq_api_key_here" in api_key:
-    # We'll handle the missing key error during invocation to keep the app running
-    llm = None
+    # Dummy LLM for initial UI testing if no key is provided
+    from langchain_core.language_models import FakeListChatModel
+    llm = FakeListChatModel(responses=["Please set your `GROQ_API_KEY` in the `backend/.env` file to enable the AI features. Once set, I can help you log interactions and manage HCP data."])
 else:
     llm = ChatGroq(
-        model="llama-3.1-8b-instant",
+        model="llama-3.3-70b-versatile",
         temperature=0,
         api_key=api_key
     ).bind_tools(tools)

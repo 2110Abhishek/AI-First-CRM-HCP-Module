@@ -7,7 +7,10 @@ from typing import Optional, List
 
 @tool
 def search_hcp(query: str):
-    """Search for a healthcare professional (HCP) by name or specialty."""
+    """
+    Search for a healthcare professional (HCP) by name or specialty.
+    Use this tool for pre-call planning and targeting the right HCPs for sales discussions.
+    """
     with Session(engine) as session:
         statement = select(HCP).where(HCP.name.contains(query) | HCP.specialty.contains(query))
         results = session.exec(statement).all()
@@ -24,11 +27,13 @@ def log_interaction(
     sentiment: str = "Neutral",
     attendees: str = "",
     follow_up: str = "",
-    date_str: Optional[str] = None
+    date_str: Optional[str] = None,
+    shared_materials: str = ""
 ):
     """
     Log a new interaction with an HCP.
-    Extracted data like topics, outcomes, and sentiment should be passed here.
+    This tool is critical for capturing core sales interaction data like discussion topics, outcomes, attendees, and shared materials.
+    Extracted data should be passed here after a meeting.
     """
     with Session(engine) as session:
         interaction_date = datetime.strptime(date_str, "%Y-%m-%d").date() if date_str else datetime.now().date()
@@ -48,11 +53,23 @@ def log_interaction(
         session.add(interaction)
         session.commit()
         session.refresh(interaction)
+        
+        # Optionally add materials if provided (using a simple parsing approach for demo purposes)
+        if shared_materials:
+            for material_name in shared_materials.split(','):
+                mat = Material(interaction_id=interaction.id, name=material_name.strip(), type="Document")
+                session.add(mat)
+            session.commit()
+            
         return str({"status": "success", "interaction_id": interaction.id})
 
 @tool
 def edit_interaction(interaction_id: int, updates: dict):
-    """Edit an existing interaction record. 'updates' is a dictionary of fields to change."""
+    """
+    Edit an existing interaction record. 
+    Allows sales reps to correct or modify logged data if initial details were inaccurate or incomplete.
+    'updates' is a dictionary of fields to change.
+    """
     with Session(engine) as session:
         interaction = session.get(Interaction, interaction_id)
         if not interaction:
@@ -69,7 +86,10 @@ def edit_interaction(interaction_id: int, updates: dict):
 
 @tool
 def get_interaction_history(hcp_id: int, limit: int = 5):
-    """Get the recent interaction history for a specific HCP."""
+    """
+    Get the recent interaction history for a specific HCP.
+    Vital for sales reps to review past engagements, understand previous context, and plan future meetings effectively.
+    """
     with Session(engine) as session:
         statement = select(Interaction).where(Interaction.hcp_id == hcp_id).order_by(Interaction.date.desc()).limit(limit)
         results = session.exec(statement).all()
@@ -79,7 +99,10 @@ def get_interaction_history(hcp_id: int, limit: int = 5):
 
 @tool
 def schedule_followup(interaction_id: int, follow_up_summary: str):
-    """Specific tool to focus on and update the follow-up requirements of an interaction."""
+    """
+    Update the follow-up requirements of a specific interaction.
+    Helps sales reps drive post-call engagement and track action items to ensure continuity of care or sales progress.
+    """
     with Session(engine) as session:
         interaction = session.get(Interaction, interaction_id)
         if not interaction:
